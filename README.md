@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
- QuillShield is QuillAudits' AI-Powered Code Review for Solidity. These skills are free and open source. Want a full AI audit with proof of concept exploits and a check on every pull request? Sign up free at [https://shield.quillaudits.com/](https://shield.quillaudits.com/).
+ QuillShield is QuillAudits' AI security auditor for onchain code. These skills are free and open source. Want a full AI audit with proof of concept exploits and a check on every pull request? Sign up free at [https://shield.quillaudits.com/](https://shield.quillaudits.com/).
 
 AI agent skills for advanced smart contract security auditing. These skills teach AI agents (Claude, Cursor) the QuillShield methodology for detecting vulnerabilities that traditional static analysis tools miss.
 
