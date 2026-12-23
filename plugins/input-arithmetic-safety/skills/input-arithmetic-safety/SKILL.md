@@ -156,9 +156,12 @@ function withdraw(uint256 shares) external returns (uint256 assets) {
     assets = (shares * totalAssets() + totalSupply() - 1) / totalSupply(); // Rounds UP — BAD
 }
 
-// SAFE: Use mulDiv with explicit rounding direction
-assets = shares.mulDiv(totalAssets(), totalSupply(), Math.Rounding.Down); // For withdrawals
-shares = assets.mulDiv(totalSupply(), totalAssets(), Math.Rounding.Up);   // For deposits
+// SAFE: Use mulDiv with explicit rounding direction, always in the vault's favor
+// (OpenZeppelin 5 names. In version 4, Floor is called Down and Ceil is called Up.)
+shares = assets.mulDiv(totalSupply(), totalAssets(), Math.Rounding.Floor); // deposit: fewer shares out
+assets = shares.mulDiv(totalAssets(), totalSupply(), Math.Rounding.Floor); // redeem: fewer assets out
+assets = shares.mulDiv(totalAssets(), totalSupply(), Math.Rounding.Ceil);  // mint: more assets in
+shares = assets.mulDiv(totalSupply(), totalAssets(), Math.Rounding.Ceil);  // withdraw: more shares burned
 ```
 
 ### Pattern 3: ERC4626 Vault Share Inflation Attack
