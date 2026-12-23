@@ -11,6 +11,7 @@ AI agent skills for advanced smart contract security auditing. These skills teac
 - **Claude:** Install this repo as a Claude plugin; the marketplace is defined in `.claude-plugin/marketplace.json`. Enable the plugins you need for your audit.
 - **Cursor:** Reference a skill when auditing — e.g. `@plugins/reentrancy-pattern-analysis/skills/reentrancy-pattern-analysis/SKILL.md` — or copy plugin `skills/` folders into your Cursor skills directory.
 - **Use the right skill:** See the table below and the [Skills Overview](#skills-overview) for when to use each plugin.
+- **Want a full audit without leaving your AI app?** Connect the hosted [QuillShield MCP server](mcp/) to VS Code, Copilot, Claude, Codex, Antigravity or Cursor. You see a fixed price first, and nothing starts before you say yes.
 
 ## Skills Overview
 

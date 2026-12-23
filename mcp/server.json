@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.quillaudits.shield/mcp",
+  "title": "QuillShield",
+  "description": "Full AI audits of Solidity smart contracts with proof of concept exploits, from your AI app.",
+  "version": "1.0.1",
+  "websiteUrl": "https://www.quillaudits.com/quillshield/developers/connect-an-ai-app",
+  "repository": {
+    "url": "https://github.com/quillai-network/quillshield_skills",
+    "source": "github",
+    "id": "1151327123",
+    "subfolder": "mcp"
+  },
+  "icons": [
+    {
+      "src": "https://shield.quillaudits.com/brand/quillshield-logo-400.png",
+      "mimeType": "image/png",
+      "sizes": ["400x400"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://shield.quillaudits.com/mcp"
+    }
+  ]
+}
