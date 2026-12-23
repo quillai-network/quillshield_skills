@@ -39,13 +39,28 @@ In Google Antigravity:
 agy plugin install https://github.com/quillai-network/quillshield_skills/tree/main/plugins/quillshield
 ```
 
-The folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code and Cursor read too.
+In Cursor (now Grok Build), in the chat:
+
+```
+/add-plugin https://github.com/quillai-network/quillshield_skills
+```
+
+In Codex, or in several apps at once:
+
+```
+npx plugins add quillai-network/quillshield_skills
+```
+
+This finds the AI apps on your machine and lists our plugins. To take only this one, press `n`, then space, then enter. The [tool](https://github.com/vercel-labs/plugins) is made by Vercel, and it tells Vercel what was installed. Put `DO_NOT_TRACK=1` in front to switch that off.
+
+The folder also follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code reads.
 
 `review-change` works right away. For a full audit, sign in to QuillShield once:
 
 - **Claude Code:** type `/mcp` and pick `quillshield`.
 - **Claude app and Cowork:** open the plugin's Connectors tab.
 - **Antigravity:** type `/plugin`, open `quillshield` under Installed and choose Sign in. After you approve in the browser, paste the code it shows you.
+- **Codex:** run `codex mcp login quillshield`.
 - **Any other app:** open its list of MCP servers and connect `quillshield`.
 
 The account is free, and new accounts get $50 in credit, good for up to half of an order.
