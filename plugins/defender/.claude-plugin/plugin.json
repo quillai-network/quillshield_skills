@@ -5,19 +5,12 @@
   "author": "QuillAI Network",
   "license": "MIT",
   "homepage": "https://github.com/quillai-network/quillshield_skills",
-  "tags": [
+  "keywords": [
     "security",
     "smart-contracts",
     "release-gate",
     "deployment",
     "defence",
     "blue-team"
-  ],
-  "skills": [
-    {
-      "name": "defender",
-      "path": "skills/defender/SKILL.md",
-      "description": "Deployment-readiness and release-gate defence for blockchain repositories and smart contract systems."
-    }
   ]
 }
