@@ -14,7 +14,7 @@ We release security updates for the current major version. The following are cur
 If you believe you have found a security vulnerability in this project (e.g. in the methodology, tooling, or documentation that could lead to incorrect security conclusions), please report it responsibly:
 
 1. **Do not** open a public issue for security-sensitive findings.
-2. Open a [private security advisory](https://github.com/quillai-network/qs_skill/security/advisories/new) on GitHub, or contact the maintainers via the method listed in the repository description / org profile.
+2. Write to [hello@quillaudits.com](mailto:hello@quillaudits.com). The same address takes reports about the [QuillShield service](https://shield.quillaudits.com/security/#report).
 3. Include a clear description, steps to reproduce (if applicable), and impact.
 
 We will acknowledge your report and work with you to understand and address the issue. We appreciate responsible disclosure and will credit reporters (with permission) when the issue is resolved.

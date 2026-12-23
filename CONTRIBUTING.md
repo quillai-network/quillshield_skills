@@ -10,7 +10,7 @@ By participating, you agree to uphold our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### Reporting bugs or suggesting improvements
 
-- **Bugs** (e.g. incorrect methodology, broken links, typos in skills): open an [issue](https://github.com/quillai-network/qs_skill/issues) with the **bug report** template.
+- **Bugs** (e.g. incorrect methodology, broken links, typos in skills): open an [issue](https://github.com/quillai-network/quillshield_skills/issues) with the **bug report** template.
 - **Ideas** (new checks, new references, new plugins): use the **feature request** template.
 
 ### Contributing content
@@ -25,8 +25,8 @@ We welcome:
 
 1. Fork and clone the repo:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/qs_skill.git
-   cd qs_skill
+   git clone https://github.com/YOUR_USERNAME/quillshield_skills.git
+   cd quillshield_skills
    ```
 2. Create a branch for your change:
    ```bash
@@ -64,6 +64,6 @@ To add a new plugin to the marketplace, add its path to the `plugins` array in `
 
 ## Questions
 
-If something is unclear, open a [Discussion](https://github.com/quillai-network/qs_skill/discussions) or an issue and we’ll help.
+If something is unclear, open an [issue](https://github.com/quillai-network/quillshield_skills/issues) and we’ll help.
 
 Thank you for contributing to QuillShield Security Skills.
