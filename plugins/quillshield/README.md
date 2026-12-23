@@ -1,14 +1,14 @@
 # QuillShield
 
-Security for Solidity smart contracts, in Claude. Ask for a review of the change you are working on, order a full audit of the repository, and work through the findings with a test for every fix. Made by [QuillAudits](https://www.quillaudits.com/), the team behind [QuillShield](https://shield.quillaudits.com/?ref=claude-plugin), the AI security auditor for Solidity.
+Security for Solidity smart contracts, in the AI app where you write them. Ask for a review of the change you are working on, order a full audit of the repository, and work through the findings with a test for every fix. Made by [QuillAudits](https://www.quillaudits.com/), the team behind [QuillShield](https://shield.quillaudits.com/?ref=claude-plugin), the AI security auditor for Solidity.
 
 ## What you can ask for
 
 | Skill | What happens | Cost |
 | --- | --- | --- |
-| `review-change` | Claude reads what changed in your contracts, writes down the rules they have to keep, looks for ways to break them, and shows each bug with a Foundry or Hardhat test. The checklist comes from the 318 High and Critical findings in 290 public QuillAudits reports, sorted by cause in December 2026. | Free, no account |
+| `review-change` | Your assistant reads what changed in your contracts, writes down the rules they have to keep, looks for ways to break them, and shows each bug with a Foundry or Hardhat test. The checklist comes from the 318 High and Critical findings in 290 public QuillAudits reports, sorted by cause in December 2026. | Free, no account |
 | `full-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and nothing starts before you say yes. | From $49 (as of November 2026) |
-| `fix-findings` | Claude takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
+| `fix-findings` | Your assistant takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
 
 Try one of these:
 
@@ -26,12 +26,27 @@ In Claude Code:
 /plugin install quillshield --marketplace quillai-network/quillshield_skills
 ```
 
-`review-change` works right away. For a full audit, sign in to QuillShield once: type `/mcp` in Claude Code and pick `quillshield`, or open the plugin's Connectors tab in the Claude app or in Cowork. The account is free, and new accounts get $50 in credit, good for up to half of an order.
+In GitHub Copilot CLI:
+
+```
+copilot plugin marketplace add quillai-network/quillshield_skills
+copilot plugin install quillshield@quillshield-security-skills
+```
+
+The folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code and Cursor read too.
+
+`review-change` works right away. For a full audit, sign in to QuillShield once:
+
+- **Claude Code:** type `/mcp` and pick `quillshield`.
+- **Claude app and Cowork:** open the plugin's Connectors tab.
+- **Any other app:** open its list of MCP servers and connect `quillshield`.
+
+The account is free, and new accounts get $50 in credit, good for up to half of an order.
 
 ## What it runs, reads and sends
 
-- **On your machine:** Claude runs `git` and your project's own test tool (`forge` or Hardhat), and Slither if you have it. It asks you first, the way Claude always does. The attack tests go into your project, and your contracts change only after you say yes.
-- **`review-change` sends nothing to QuillShield.** Claude reads your code the way it does in any other chat.
+- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project, and your contracts change only after you say yes.
+- **`review-change` sends nothing to QuillShield.** Your assistant reads your code the way it does in any other chat.
 - **`full-audit` sends the repository address, the branch or commit, the files to audit and a coupon code if you have one** to `https://shield.quillaudits.com/mcp`. QuillShield then reads the repository from GitHub or GitLab to audit it.
 - **`fix-findings` reads your findings** from the same address when you ask for a QuillShield audit. With a report file it sends nothing.
 - **Sign-in** happens in your browser. The plugin holds no key and no password. To take the access back, delete its key in QuillShield under Settings, API keys.
