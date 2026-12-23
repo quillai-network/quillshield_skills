@@ -33,12 +33,19 @@ copilot plugin marketplace add quillai-network/quillshield_skills
 copilot plugin install quillshield@quillshield-security-skills
 ```
 
+In Google Antigravity:
+
+```
+agy plugin install https://github.com/quillai-network/quillshield_skills/tree/main/plugins/quillshield
+```
+
 The folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code and Cursor read too.
 
 `review-change` works right away. For a full audit, sign in to QuillShield once:
 
 - **Claude Code:** type `/mcp` and pick `quillshield`.
 - **Claude app and Cowork:** open the plugin's Connectors tab.
+- **Antigravity:** type `/plugin`, open `quillshield` under Installed and choose Sign in. After you approve in the browser, paste the code it shows you.
 - **Any other app:** open its list of MCP servers and connect `quillshield`.
 
 The account is free, and new accounts get $50 in credit, good for up to half of an order.

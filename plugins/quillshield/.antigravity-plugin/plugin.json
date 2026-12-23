@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "quillshield",
+  "displayName": "QuillShield",
+  "version": "1.0.0",
+  "description": "Security for Solidity: review a change before you merge it, run a full QuillShield audit at a fixed price, and fix each finding with a test.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Review the changes on this branch for security bugs before I merge",
+    "What would a QuillShield audit of this repository cost?",
+    "Go through the findings of my last audit one by one and write a test for each fix"
+  ],
+  "author": {
+    "name": "QuillAudits",
+    "email": "hello@quillaudits.com",
+    "url": "https://shield.quillaudits.com/"
+  },
+  "homepage": "https://shield.quillaudits.com/",
+  "repository": "https://github.com/quillai-network/quillshield_skills",
+  "license": "MIT",
+  "keywords": [
+    "solidity",
+    "smart-contracts",
+    "security",
+    "audit",
+    "foundry",
+    "hardhat",
+    "ethereum",
+    "evm",
+    "defi",
+    "proof-of-concept"
+  ]
+}
