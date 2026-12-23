@@ -16,6 +16,7 @@ The server is hosted at `https://shield.quillaudits.com/mcp`. There is nothing t
 | **Claude** | [Add to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=QuillShield&connectorUrl=https%3A%2F%2Fshield.quillaudits.com%2Fmcp), then click **Add**. |
 | **Claude Code** | `claude mcp add --transport http quillshield https://shield.quillaudits.com/mcp`<br>Then type `/mcp` and pick **quillshield** to sign in. |
 | **Codex** | `codex mcp add quillshield --url https://shield.quillaudits.com/mcp`<br>The sign-in starts right away. |
+| **Antigravity** | `agy mcp add quillshield https://shield.quillaudits.com/mcp`<br>Then type `/mcp`, pick **quillshield** and choose **Authenticate**. After you approve in the browser, paste the code it shows you. |
 | **Gemini CLI** | `gemini mcp add --transport http --scope user quillshield https://shield.quillaudits.com/mcp`<br>Then type `/mcp auth quillshield` to sign in. |
 | **Cursor (now Grok Build)** | [Install in Cursor](https://cursor.com/en/install-mcp?name=quillshield&config=eyJ1cmwiOiJodHRwczovL3NoaWVsZC5xdWlsbGF1ZGl0cy5jb20vbWNwIn0%3D), or add the server to `~/.cursor/mcp.json` with the lines below. |
 
@@ -37,7 +38,7 @@ VS Code, in `.vscode/mcp.json`:
 }
 ```
 
-Cursor, in `~/.cursor/mcp.json` or in `.cursor/mcp.json` of your project:
+Cursor, in `~/.cursor/mcp.json` or in `.cursor/mcp.json` of your project. Antigravity reads the same lines from `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
