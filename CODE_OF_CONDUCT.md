@@ -40,7 +40,7 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be repor
 
 ## Contact
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainers by opening an [issue](https://github.com/quillai-network/qs_skill/issues) (use a private channel if the incident involves a maintainer). We will respect confidentiality and respond as appropriate.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainers by opening an [issue](https://github.com/quillai-network/quillshield_skills/issues) (write to hello@quillaudits.com instead if the incident involves a maintainer). We will respect confidentiality and respond as appropriate.
 
 ## Attribution
 

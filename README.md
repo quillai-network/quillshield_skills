@@ -87,7 +87,7 @@ Detects Denial of Service and griefing vulnerabilities — unbounded loops, gas 
 ## Architecture
 
 ```
-qs_skill/
+quillshield_skills/
 ├── .claude-plugin/
 │   └── marketplace.json
 ├── plugins/

@@ -5,8 +5,8 @@
 Clone the repo and run the install script:
 
 ```bash
-git clone https://github.com/quillai-network/qs_skills.git
-cd qs_skills && bash install.sh
+git clone https://github.com/quillai-network/quillshield_skills.git
+cd quillshield_skills && bash install.sh
 ```
 
 ## Manual Install
