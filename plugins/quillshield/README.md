@@ -18,6 +18,8 @@ Try one of these:
 - "Is my QuillShield audit done? Show me the Critical and High findings."
 - "Go through the findings of my last audit one by one and write a test for each fix."
 
+No project yet? Paste the contract into the chat. When your app can load packages from npm, the review offers to [set up Foundry for it](skills/solidity-security-review/references/foundry-from-npm.md). That takes a few seconds, and then the contract gets the same tests as in a project.
+
 Your app picks the skill by what you ask. To pick one yourself, type `/solidity` in Claude Code or `$solidity` in Codex and take it from the list. The other two start with `quillshield` and `fix`.
 
 ## The bugs behind the free review
@@ -110,7 +112,7 @@ The account is free, and new accounts get $50 in credit, good for up to half of 
 
 ## What it runs, reads and sends
 
-- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project. Fixes are tried in a copy of it first, and your contracts change only after you say yes.
+- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project. Fixes are tried in a copy of it first, and your contracts change only after you say yes. If there is no test tool, your assistant can load Foundry and the Solidity compiler from npm into a new folder. It asks you before it does that.
 - **`solidity-security-review` sends nothing to QuillShield.** Your assistant reads your code the way it does in any other chat.
 - **`quillshield-audit` sends the repository address, the branch or commit, the files to audit and a coupon code if you have one** to `https://shield.quillaudits.com/mcp`. QuillShield then reads the repository from GitHub or GitLab to audit it.
 - **`fix-audit-findings` reads your findings** from the same address when you ask for a QuillShield audit. With a report file it sends nothing.

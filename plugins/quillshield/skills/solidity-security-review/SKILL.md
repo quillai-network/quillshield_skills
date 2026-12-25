@@ -1,13 +1,13 @@
 ---
 name: solidity-security-review
-description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
+description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project or on a contract pasted into a chat, and needs no account.
 ---
 
 # Security review of a Solidity change
 
 In QuillAudits' public audit reports, half of the High and Critical findings are logic bugs. The code compiles, the tests pass, and the contract does something its team never meant: it pays the wrong amount, a stored total falls out of date, or one path skips a rule that the others keep. So this review starts from what the contract has to do. It writes that down as rules, attacks the rules with thousands of random calls, and puts every suspicion through a test before the report calls it a bug.
 
-Use it on contracts that belong to the user, or that the user was asked to review. It runs git and the project's own test tool on the user's machine. Nothing goes to QuillShield.
+Use it on contracts that belong to the user, or that the user was asked to review. It runs git and the project's own test tool where the project is. For a contract without a project it can set up a test tool, after the user says yes. Nothing goes to QuillShield.
 
 Before you write the report, you need these five:
 
@@ -22,7 +22,8 @@ If one of them can't be done here, or the change is too small to need it, say so
 ## 1. Find what changed
 
 - In a git repository, compare with the branch this change will be merged into. `git diff $(git merge-base HEAD origin/main) -- '*.sol'` shows commits and uncommitted edits together; use the project's own main branch if it has another name. New files that git doesn't track yet are in `git status --short`.
-- If the user names a file, a contract or a pull request, review that. In a chat without a repository, review the contract the user pasted or uploaded.
+- If the user names a file, a contract or a pull request, review that.
+- In a chat without a repository, review the contract the user pasted or uploaded. It has no test tool yet. So do steps 2 and 3, show the user the rules and what you suspect, and offer to set one up: [references/foundry-from-npm.md](references/foundry-from-npm.md) puts Foundry beside the contract in a few seconds, with nothing but npm. After their yes, go on with step 4.
 - If there is no change to look at and the project has many contracts, start with the ones that hold or move money and say so.
 - Leave out tests, mocks, `lib/`, `node_modules/` and build output. Do read a deploy or upgrade script when the change touches one, because a wrong setup is a bug too.
 
@@ -90,7 +91,7 @@ Tests run on a local chain with test accounts. Never use a private key, and neve
 
 When validators, an oracle, the owner or a second chain play a part, play it in the test the way the README describes it. Several chains fit into one test: deploy the contract once for each and switch with `vm.chainId`. If everyone keeps to the README and money is still lost, the finding is proven.
 
-If nothing can run here, because the project doesn't build or there is no Foundry or Hardhat, say so, finish the review by reading, and put every finding under "Not proven".
+If there is no Foundry or Hardhat here, offer to set up Foundry from npm, as in [references/foundry-from-npm.md](references/foundry-from-npm.md). If the user doesn't want that, if npm can't be reached, or if the project doesn't build, say so, finish the review by reading, and put every finding under "Not proven".
 
 ## 6. Report
 

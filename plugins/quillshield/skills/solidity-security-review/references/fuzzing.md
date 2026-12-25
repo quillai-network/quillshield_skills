@@ -2,7 +2,7 @@
 
 A reader follows the order that the author had in mind. The fuzzer doesn't. It calls the functions in any order, with any amounts, thousands of times, and checks the rules after every call. When a rule breaks, it cuts the sequence down to the calls that matter, such as "grant, wait seven months, cancel".
 
-It works in Foundry and, with the same file, in Hardhat 3. What to do in Hardhat 2 is at the end.
+It works in Foundry and, with the same file, in Hardhat 3. What to do in Hardhat 2 or without a project is at the end.
 
 ## 1. Pick the rules
 
@@ -92,6 +92,14 @@ contract Everyone is Test {
         vm.prank(who(i));
         pool.claim();
         earned[who(i)] += reward.balanceOf(who(i)) - before;
+    }
+
+    function emergencyWithdraw(uint256 i) external look {
+        address p = who(i);
+        vm.prank(p);
+        pool.emergencyWithdraw();
+        staked[p] = 0;
+        best[p] = earned[p]; // the README says that this exit gives up the rewards
     }
 
     function setRate(uint256 newRate) external look {
@@ -191,7 +199,7 @@ What goes wrong most often:
 
 That makes 50,000 calls, in seconds for a small contract. In Hardhat 3 it is `npx hardhat test solidity test/security/PoolRules.t.sol`, with `test: { solidity: { invariant: { runs: 500, depth: 100 } } }` in the config.
 
-Foundry's table shows how often each function was called and how often that failed. A function that nearly always failed wasn't tested. Usual reasons: the amounts go over a limit, or time runs past the end of a sale in the first few calls. Change the bounds and run again.
+Foundry's table shows how often each function was called and how often that failed. A function that nearly always failed wasn't tested. Usual reasons: the amounts go over a limit, or time runs past the end of a sale in the first few calls. The opposite is harder to see: when time moves ten days at most, a sale that lasts two years never ends, and nothing that comes after it gets tried. Change the bounds and run again.
 
 Then test the rules. In a copy of the project, take out a line that a rule depends on, such as the one that lowers a total, and run again. A rule that still holds isn't looking.
 
@@ -199,12 +207,14 @@ Then test the rules. In a copy of the project, take out a line that a rule depen
 
 1. Suspect the test first. Go through the calls by hand and work out what the README promises at each one. Often the books missed something, such as a message that went through on the honest path.
 2. Write the calls as a normal test with names and round numbers. That one goes into the report.
-3. One bug hides the next. Fix it in the copy and run again until every rule holds.
+3. One bug hides the next. Fix it in the copy and run again until every rule holds. `afterInvariant` belongs to every rule: when it fails, Foundry 1.7 reports all of them as broken. Take it out for one run to see which ones break by themselves.
 
 A rule that held says that these calls didn't break it. It doesn't say that no calls can.
 
-## Hardhat 2, or nothing to run
+## Hardhat 2, or no project at all
 
-Hardhat 2 has no fuzzer. Write the same thing in JavaScript: the people and their books in an object, a loop of 2,000 random calls with a fixed seed, and the rules checked after each one. If `forge` is installed, you can also copy the contracts into a small Foundry project in a temporary folder.
+Hardhat 2 has no fuzzer, and a contract that was pasted into a chat has no project. [foundry-from-npm.md](foundry-from-npm.md) sets up Foundry for both in a few seconds, with nothing but npm, and the file above runs there as it is.
+
+If the user of a Hardhat 2 project doesn't want another tool, write the same thing in JavaScript: the people and their books in an object, a loop of 2,000 random calls with a fixed seed, and the rules checked after each one.
 
 If nothing can run, go through the rules by hand with three people and real numbers, and say in the report that no fuzzer ran.
