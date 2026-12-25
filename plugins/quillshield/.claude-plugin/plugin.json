@@ -1,0 +1,30 @@
+{
+  "name": "quillshield",
+  "displayName": "QuillShield",
+  "version": "1.0.0",
+  "description": "Security for Solidity smart contracts. Review a change before you merge it, with 272 real, fixed bugs from public audit reports and rules for your fuzzer. Run a QuillShield full audit at a fixed price you see first, and work through the findings with a test for every fix.",
+  "author": {
+    "name": "QuillAudits",
+    "url": "https://shield.quillaudits.com/"
+  },
+  "homepage": "https://shield.quillaudits.com/",
+  "repository": "https://github.com/quillai-network/quillshield_skills",
+  "license": "MIT",
+  "keywords": [
+    "solidity",
+    "smart-contracts",
+    "security",
+    "audit",
+    "foundry",
+    "hardhat",
+    "ethereum",
+    "evm",
+    "defi",
+    "proof-of-concept"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://www.quillaudits.com/quillshield/developers/connect-an-ai-app",
+  "supportUrl": "https://www.quillaudits.com/quillshield/help-center/community/support-and-feedback",
+  "privacyPolicyUrl": "https://shield.quillaudits.com/privacy",
+  "termsOfServiceUrl": "https://shield.quillaudits.com/terms"
+}
