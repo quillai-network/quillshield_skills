@@ -18,6 +18,8 @@ If you have no QuillShield tools such as `get_wallet`, the user isn't signed in 
 
 A new account is free and can be made in the same step. Never ask for a password, an API key or a token in the chat.
 
+The checks in section 2 don't need the connection. Do them before you send the user to the sign-in, so that nobody signs in for a project that can't be audited.
+
 ## 2. Check the project
 
 The audit clones the repository from GitHub or GitLab.com, so it sees what is pushed there and nothing else. When the project is open in front of you, check:
