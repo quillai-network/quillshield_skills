@@ -111,7 +111,7 @@ The account is free, and new accounts get $50 in credit, good for up to half of 
 ## Good to know
 
 - It is for contracts that are yours, or that you were asked to review.
-- A full audit takes Solidity projects with a `foundry.toml` from GitHub or GitLab.com. A Hardhat project needs [a file of five lines](https://shield.quillaudits.com/hackathons/#hardhat-or-remix) for that. `review-change` works with Foundry and with Hardhat.
+- A full audit takes Solidity projects from GitHub or GitLab.com. If a Hardhat project has no `foundry.toml`, QuillShield may ask for one before it shows a price: [a file of five lines](https://shield.quillaudits.com/hackathons/#hardhat-or-remix). `review-change` works with Foundry and with Hardhat.
 - No review and no audit can promise that a contract has no bugs left.
 
 ## Links

@@ -21,8 +21,8 @@ A new account is free and can be made in the same step. Never ask for a password
 
 The audit clones the repository from GitHub or GitLab.com, so it sees what is pushed there and nothing else. When the project is open in front of you, check:
 
-- **Language.** It has `.sol` files and a `foundry.toml`. For contracts in Vyper, Rust, Move or Cairo, say that these tools audit Solidity only, and stop.
-- **Hardhat without Foundry.** The server turns such a project away before it shows a price. A `foundry.toml` of five lines solves it, and Hardhat keeps working next to it: https://shield.quillaudits.com/hackathons/#hardhat-or-remix. Offer to add the file. It has to be pushed as well.
+- **Language.** It has `.sol` files. For contracts in Vyper, Rust, Move or Cairo, say that these tools audit Solidity only, and stop.
+- **Hardhat without Foundry.** If the server answers `foundry_required` when you ask for the price, it wants a `foundry.toml` in the repository first. Nothing was charged. A file of five lines is enough, and Hardhat keeps working next to it: https://shield.quillaudits.com/hackathons/#hardhat-or-remix. Offer to add it. It has to be pushed as well.
 - **What is pushed.** Look at `git status` and at commits that the remote doesn't have yet. Tell the user which branch and commit the audit will see. Push only when they ask you to.
 - **Address.** Take it from `git remote get-url origin` and use the https form.
 - **Private repository.** The user first connects GitHub or GitLab in QuillShield, under Settings, Integrations, with the account that approved this connection.
@@ -33,7 +33,7 @@ Code that isn't on GitHub or GitLab.com can be uploaded as a .zip in the dashboa
 
 1. Call `get_wallet` and tell the user the balance in US dollars. This wallet is prepaid QuillShield credit, not a crypto wallet. New accounts start with $50 in credit, good for up to half of an order.
 2. Choose the scope. Without a list, the audit covers every `.sol` file outside libraries, tests, mocks and scripts, which suits most projects. When the user wants something else, for example only the vault contracts, send those file paths as `scope`.
-3. Call `submit_audit` with `git_url`, `git_ref` (a branch, a tag or a commit) and `pay: false`. That makes a quote and spends nothing.
+3. Call `submit_audit` with `git_url` and `git_ref` (a branch, a tag or a commit). That makes a quote and spends nothing. If the tool has a `pay` field, leave it out: paying comes after the yes.
 4. Show the quote with the numbers from the answer. Fields that end in `_cents` are cents. `base_price_cents` is the price, and `final_price_cents` is what is left after coupons and the user's credit. Give both. When nothing is left, say what covers the price, because credit that gets used up is still the user's money. For example:
 
    > Full audit of OWNER/REPO at commit SHORT_SHA: $PRICE for N lines of Solidity in N files. $CREDIT comes from your credit, so $REST is left to pay. The quote is valid until DATE.
@@ -47,7 +47,7 @@ Before you ask for a second quote of the same code, look at `list_quotes`. The f
 
 "Audit my repo" at the start of the chat is not a yes to a price the user hadn't seen. Show the price, ask, and wait.
 
-After the yes, call `pay_quote` with `confirm: true`. It takes the amount from the QuillShield credit and starts the audit. If the answer is `wallet_topup_required`, show what is missing (`shortfall_usd`) and this link, where the user adds credit in the browser: https://shield.quillaudits.com/topup. When they are back, call `get_wallet`, and once the balance covers the quote, `pay_quote` again. Never take card details in the chat, and never start another kind of payment.
+After the yes, call `pay_quote` with `confirm: true`. It takes the amount from the QuillShield credit and starts the audit. If the tool has an `amount_usd` field, put in the whole price they said yes to, the part from their credit included, for example `"49.00"`. If the answer is `wallet_topup_required`, show what is missing (`shortfall_usd`) and this link, where the user adds credit in the browser: https://shield.quillaudits.com/topup. When they are back, call `get_wallet`, and once the balance covers the quote, `pay_quote` again. Never take card details in the chat, and never start another kind of payment.
 
 ## 5. While it runs
 
