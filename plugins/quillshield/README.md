@@ -100,7 +100,7 @@ The account is free, and new accounts get $50 in credit, good for up to half of 
 
 ## What it runs, reads and sends
 
-- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project, and your contracts change only after you say yes.
+- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project. Fixes are tried in a copy of it first, and your contracts change only after you say yes.
 - **`review-change` sends nothing to QuillShield.** Your assistant reads your code the way it does in any other chat.
 - **`full-audit` sends the repository address, the branch or commit, the files to audit and a coupon code if you have one** to `https://shield.quillaudits.com/mcp`. QuillShield then reads the repository from GitHub or GitLab to audit it.
 - **`fix-findings` reads your findings** from the same address when you ask for a QuillShield audit. With a report file it sends nothing.
