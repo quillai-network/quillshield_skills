@@ -3,7 +3,7 @@
   "name": "quillshield",
   "displayName": "QuillShield",
   "version": "1.0.0",
-  "description": "Security for Solidity: review a change before you merge it, run a full QuillShield audit at a fixed price, and fix each finding with a test.",
+  "description": "Security for Solidity: review a change with 272 real, fixed bugs from public audits as a guide, run a full QuillShield audit at a fixed price, and fix each finding with a test.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Review the changes on this branch for security bugs before I merge",

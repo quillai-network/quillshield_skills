@@ -2,6 +2,8 @@
 
 The order and the numbers come from QuillAudits' public reports: 318 High and Critical findings in 290 audits of EVM smart contracts, each one sorted under the thing its fix had to change, counted on 22 December 2026. The study, with a real bug for every cause: https://shield.quillaudits.com/blog/most-common-smart-contract-vulnerabilities/
 
+This file is about causes. The files in [real-bugs/](real-bugs/) hold 272 of these findings, sorted by the kind of contract they were in.
+
 ## Which ones can this change reach?
 
 | The change touches | Read |
@@ -24,7 +26,7 @@ Look for:
 - Units that meet without a conversion: 6, 8 and 18 decimals, percent and basis points, seconds and days, a yearly rate paid out per period. Write the unit next to every factor of the formula and see if they cancel out.
 - A unit that this change replaces, such as percent by basis points. Search for every line that uses the value: other functions, views, the limit in the setter, the default, scripts and the website.
 - A constant copied from another protocol. Uniswap v3 writes a 0.3% fee as 3000. In basis points, 3000 is 30%.
-- A division before a multiplication, and small amounts that round down to zero.
+- A division before a multiplication, and small amounts that round down to zero. Multiply first, with OpenZeppelin's `Math.mulDiv` when the product can get too big.
 - Rounding that favors the caller. It should favor the contract. In an ERC-4626 vault, `deposit` rounds the shares down, `redeem` rounds the assets down, `mint` rounds the assets up and `withdraw` rounds the shares up.
 - Shares that are rounded one by one and then taken from one stored total. Together they can come to a unit more than the total, and the last person's payout fails.
 - A narrowing cast such as `uint128(x)`, which cuts the number off without an error, and arithmetic inside `unchecked`.
@@ -42,13 +44,15 @@ Look for:
 - A value that is overwritten while its total only grows: `total += amount; amountOf[user] = amount;` counts the old amount twice when it is set again.
 - Rewards. The global index and the user's pending reward have to be updated before the user's balance changes, on every path that changes it, token transfers included.
 - A balance that moves from one account to another. Everything tied to it has to move or be settled on both sides: earned rewards, lock times, votes, snapshots. Try it with the same account on both sides, and with 1 wei sent by a stranger.
-- `balanceOf(address(this))` or `address(this).balance` used as bookkeeping. Every payout changes the share of the next person, and anyone can send in extra.
+- `balanceOf(address(this))` or `address(this).balance` used as bookkeeping. Every payout changes the share of the next person, anyone can send in extra, and fees that nobody has collected yet count as everybody's.
 - A removed member who keeps a role, a share or a vote, and a removal that leaves the list and the mapping out of step.
+- An old snapshot or checkpoint that a later change writes over, or a new rate that also applies to the time before it.
+- A position in a list that a user passes in, while someone else can reorder the list.
 - A struct copied to memory and written back after a call that changed the stored one.
 
 Test: an invariant test with a handler that calls every function in random order, asserting that the total equals the sum of its parts. For a quick one, use two users, call each function once, and compare after every call.
 
-Usually no bug: a counter that only a website reads. Still worth a Low.
+Usually no bug: a counter that only a website reads (still worth a Low), or a vault that counts its own balance on purpose, as OpenZeppelin's `ERC4626` does. Tokens sent in then go to everyone who holds shares; check the first deposit under cause 6.
 
 ## 3. Missing or weak rules (47 of 318)
 
@@ -61,7 +65,9 @@ Look for:
 
 Test: call the function twice, then with each edge value, then while the contract is paused and after the deadline.
 
-Usually no bug: a missing check where the next line fails on its own anyway.
+Usually no bug: a missing check where the next line fails on its own anyway, or an ERC-20 transfer of 0 that goes through, because the standard asks for that.
+
+For the fix: in a token built on OpenZeppelin 5, one check in `_update` covers every transfer, mint and burn.
 
 ## 4. Denial of service (29 of 318)
 
@@ -84,12 +90,14 @@ In 17 of the 26, the function had no check on the caller at all. Look for:
 
 - Every `external` and `public` function that changes something: who may call it, and which line says so? Read the comment above it too. "The organizer scores the teams" with no check on the caller is a bug.
 - A check on the wrong thing: `tx.origin`, or a `from` address that the caller picks while the contract holds that person's allowance.
-- A callback, a hook or a bridge endpoint that is meant for one contract and never looks at `msg.sender`.
+- A callback, a hook or a bridge endpoint that is meant for one contract and never looks at `msg.sender`. In a flash loan callback, also look for who started the loan.
 - A helper that was `internal` and became `public`, and a role that its own holders can hand out.
 
 Test: call each restricted function from a stranger's address and expect it to fail.
 
 Usually no bug: a function that is open on purpose, such as one that pays fixed addresses. Check that the caller can't choose where the money goes, or a moment that hurts someone.
+
+For the fix: pull tokens from `msg.sender`. Any other address has to sign this exact action or approve the caller. Its approval for the contract isn't enough.
 
 ## 6. Price manipulation (19 of 318)
 
@@ -97,8 +105,8 @@ For every price, ask who can move it within one transaction and how old it can g
 
 - `slot0`, `getReserves` or a token balance used as a price. A flash loan moves all three.
 - Chainlink answers used without checking that the answer is above zero, that `updatedAt` is recent enough for that feed, and how many decimals the feed has. On an L2, also whether the sequencer is up.
-- The first deposit into a vault: someone mints a tiny share, sends assets straight to the vault, and the next deposit rounds down to zero shares. Virtual shares, or a first deposit that the team makes and locks, stop it.
-- A swap without a minimum amount out, or with a minimum worked out from the same pool in the same transaction. `block.timestamp` as the deadline is no deadline.
+- The first deposit into a vault: someone mints a tiny share, sends assets straight to the vault, and the next deposit rounds down to zero shares. The same works later, once someone has redeemed all but one share. Virtual shares with a `_decimalsOffset()` above 0, or a first deposit that the team makes and locks, stop it. A deposit that would get no shares should fail.
+- A swap without a minimum amount out, or with a minimum worked out from the same pool or bridge in the same transaction. `block.timestamp` as the deadline is no deadline. When the contract swaps its own money, nobody is there to set a minimum: limit who may start it, or take the minimum from an oracle.
 
 Test: put a large swap or a direct token transfer right before the victim's call, and compare what the victim gets.
 
@@ -116,24 +124,26 @@ Report it once, as a decision for the team, and say what this change adds to the
 
 Look for:
 
-- What the signer signs: the chain id, the contract's address, a nonce, a deadline, and every value that matters, the receiver included. Whoever submits the signature can choose whatever is left out.
+- What the signer signs: the chain id, the contract's address, a nonce, a deadline, and every value that matters, the receiver included. Whoever submits the signature can choose whatever is left out, also a deadline or a nonce that the code does check.
 - `ecrecover` answering with the zero address for a bad signature. OpenZeppelin's `ECDSA` refuses that, and also the second valid form that every signature has.
 - Several signers where one of them can be counted twice.
 - A record of used signatures that stores the signature's bytes instead of the nonce or the message hash.
-- `permit` that has to succeed for the rest to work. Anyone can send the same permit first, and the call then fails.
+- `permit` that has to succeed for the rest to work. Anyone can send the same permit first, and the call then fails. A failed `permit` must not stop the call when the allowance is already there.
 
 Test: use the signature twice, on another chain id (`vm.chainId`), on a second copy of the contract, after the deadline, and with one value changed.
 
 Usually no bug: a repeat that changes nothing, such as switching on a flag that is already on.
 
+For the fix: mark the nonce as used, not the signature. If contract wallets sign too, use OpenZeppelin's `SignatureChecker`.
+
 ## 9. Setup and upgrades (14 of 318)
 
 Look for:
 
-- Every setup function, inherited ones too (`forge inspect <Contract> methods` lists them): who can call it, how often, and does the deployment call it in the same transaction?
+- Every setup function, inherited ones too (`forge inspect <Contract> methods` lists them): who can call it, how often, and does the deployment call it in the same transaction? An `initialize` with other inputs than the inherited one leaves the inherited one open beside it.
 - An implementation contract without `_disableInitializers()` in its constructor, and an `_authorizeUpgrade` without a check on the caller.
 - Values set in the constructor or next to the declaration of a storage variable. A proxy doesn't see them; only `constant` and `immutable` values work.
-- Storage that moved. Compare `forge inspect <Contract> storage-layout` before and after the change: new variables go at the end, or into the contract's own namespaced storage.
+- Storage that moved. Compare `forge inspect <Contract> storage-layout` before and after the change. New variables go at the end of the most derived contract, or at the end of its own ERC-7201 struct, because a new one in a parent moves everything behind it. If the output leaves out the ERC-7201 storage, update Foundry first.
 - Parent contracts whose `__X_init` is never called, and a deploy script with the addresses, decimals or fees of another chain.
 
 Test: deploy the way the script does, then call every setup function from a stranger's address.
@@ -159,9 +169,9 @@ Usually no bug: the contract only ever uses one token that is known to behave. C
 Look for:
 
 - A receiver that doesn't check both the bridge contract that calls it and the sender on the other chain.
-- A message that fails: who can try again, and where is the money until then? And a message that arrives twice.
+- A message that fails: who can try again, where is the money until then, and does giving it back find the right token and the right person? And a message that arrives twice.
 - What the receiver must have to be called at all. Chainlink CCIP skips a contract without ERC-165 `supportsInterface` and still marks the message as delivered.
-- Decimals and addresses that differ between the chains, and too little gas for the second one.
+- Decimals and addresses that differ between the chains, and too little gas for the second one. If the team pays the fees, a gas limit that users can choose costs it money: CCIP doesn't refund unused gas.
 
 Test: a message from the wrong sender, one that fails, and the same one twice.
 
@@ -178,3 +188,5 @@ Look for:
 Test: an attacking contract that calls back in from `receive` or `onERC721Received`. Compare what it got with what it was owed.
 
 Usually no bug: a plain ERC-20 that the project picked itself, or records that are already written before the call.
+
+For the fix: when money goes out, write the records first. When it comes in, take the tokens first and then record what arrived. `nonReentrant` belongs on every external function that changes the same records. Code they share goes into internal functions, because one `nonReentrant` function can't call another.

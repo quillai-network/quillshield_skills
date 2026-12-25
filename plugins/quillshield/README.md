@@ -6,7 +6,7 @@ Security for Solidity smart contracts, in the AI app where you write them. Ask f
 
 | Skill | What happens | Cost |
 | --- | --- | --- |
-| `review-change` | Your assistant reads what changed in your contracts, writes down the rules they have to keep, looks for ways to break them, and shows each bug with a Foundry or Hardhat test. The checklist comes from the 318 High and Critical findings in 290 public QuillAudits reports, sorted by cause in December 2026. | Free, no account |
+| `review-change` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It looks for ways to break them, with 272 real, fixed bugs from public audit reports as a guide, and shows each bug with a Foundry or Hardhat test. | Free, no account |
 | `full-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and nothing starts before you say yes. | From $49 (as of November 2026) |
 | `fix-findings` | Your assistant takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
 
@@ -17,6 +17,26 @@ Try one of these:
 - "What would a QuillShield audit of this repository cost?"
 - "Is my QuillShield audit done? Show me the Critical and High findings."
 - "Go through the findings of my last audit one by one and write a test for each fix."
+
+## The bugs behind review-change
+
+In December 2026 we sorted the 318 High and Critical findings in 290 of QuillAudits' public audit reports. Two results come with this plugin, as plain text files:
+
+- **[12 causes](skills/review-change/references/checks.md)**, most common first. For each one: what to look for, a test that shows it, and what usually makes it a false alarm.
+- **[272 real bugs, all fixed](skills/review-change/references/real-bugs)**, from 118 reports. They are sorted by kind of contract, so a staking contract is compared with 24 bugs found in staking contracts. Each bug is one or two sentences with a link to its report, and each list starts with a few questions to ask about your own code.
+
+| Kind of contract | Real bugs |
+| --- | --- |
+| [NFTs, marketplaces, games, betting](skills/review-change/references/real-bugs/nfts-marketplaces-and-games.md) | 53 |
+| [Token sales, launches, airdrops, vesting](skills/review-change/references/real-bugs/token-sales-and-vesting.md) | 51 |
+| [Lending, stablecoins, perps, swaps](skills/review-change/references/real-bugs/lending-stablecoins-and-swaps.md) | 33 |
+| [Governance, wallets, factories, escrow](skills/review-change/references/real-bugs/governance-wallets-and-escrow.md) | 31 |
+| [Vaults, funds, anything with shares](skills/review-change/references/real-bugs/vaults-and-shares.md) | 29 |
+| [Bridges, messages between chains](skills/review-change/references/real-bugs/bridges-and-cross-chain.md) | 26 |
+| [Tokens](skills/review-change/references/real-bugs/tokens.md) | 25 |
+| [Staking, farming, rewards](skills/review-change/references/real-bugs/staking-and-rewards.md) | 24 |
+
+You can read them without installing anything.
 
 ## Install
 

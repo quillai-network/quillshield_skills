@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Review a Solidity change for security bugs before it is committed, merged or deployed, and back each bug with a Foundry or Hardhat test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
+description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, and backs each finding with a Foundry or Hardhat test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
 ---
 
 # Review a Solidity change
@@ -34,6 +34,23 @@ A rule can be your guess about what the team wants. Say so in the report. The us
 
 Open [references/checks.md](references/checks.md). It has the 12 causes behind the High and Critical findings in QuillAudits' public reports, most common first, each with what to look for, a test that shows it, and what usually makes it a false alarm. A table at the top says which ones a change can reach. Go through those and skip the rest.
 
+Then open the list of real bugs for the kind of contract you have in front of you. QuillAudits' auditors found them in other projects' contracts of that kind. All are High or Critical, all are marked as fixed, and each one links to its public report.
+
+| Kind of contract | Real bugs |
+| --- | --- |
+| Staking, farming, rewards | [24 bugs](references/real-bugs/staking-and-rewards.md) |
+| Vaults, funds, anything with shares | [29 bugs](references/real-bugs/vaults-and-shares.md) |
+| Lending, stablecoins, perps, swaps | [33 bugs](references/real-bugs/lending-stablecoins-and-swaps.md) |
+| Tokens | [25 bugs](references/real-bugs/tokens.md) |
+| Token sales, launches, airdrops, vesting | [51 bugs](references/real-bugs/token-sales-and-vesting.md) |
+| NFTs, marketplaces, games, betting | [53 bugs](references/real-bugs/nfts-marketplaces-and-games.md) |
+| Bridges, messages between chains | [26 bugs](references/real-bugs/bridges-and-cross-chain.md) |
+| Governance, wallets, factories, escrow | [31 bugs](references/real-bugs/governance-wallets-and-escrow.md) |
+
+A contract can be of two kinds: a token that pays rewards needs both lists. If none fits, take the one that is closest to what the money does. Anything that keeps balances for other people has a lot in common with a vault.
+
+Each list starts with a few questions. Answer every one, and name the function and the line that settle it. Where the code has no answer, you have a suspicion. Then go down the bugs and ask of each line whether the same mistake is possible here. Most won't fit. The ones that do go to step 4, because a mistake that looks the same can still be stopped somewhere else.
+
 If Slither is installed (`slither --version`), run it too and treat its High and Medium results as places to look. Only about one in ten of the findings behind that list would match one of its detectors, so an empty Slither report says little.
 
 ## 4. Prove each suspicion, and try to knock it down
@@ -60,12 +77,13 @@ Start with the result in one sentence, such as "Two bugs to fix before you merge
 - what someone can do, and what it costs whom, with the numbers from the test
 - the smallest fix, as a diff. Try it in a copy of the project first: the attack has to fail and the project's own tests have to pass. Then ask what the fix itself makes possible. A record that is written after a payment can be skipped by calling back in, so write it before. Taking over the later of two lock times lets a stranger lock someone again with 1 wei.
 - the name of the test that shows it
+- the public report, if a bug from the lists in step 3 is the same mistake. The user can read there how it was fixed.
 
 Two or three lines are enough for a Low. The tests pass as long as the bugs are there, so tell the user that a green run doesn't mean the code is ready.
 
 **Not proven**: what looks wrong but can't be tested here, and what would settle it. If you can write the test, write it, and move the finding up or drop it.
 
-**What was checked**: the contracts and functions you read, the rules from step 2, and what you left out.
+**What was checked**: the contracts and functions you read, the rules from step 2, the lists of real bugs from step 3 that you used, and what you left out.
 
 Severity is about other people's money. Critical or High: someone can take it, lock it for good, or take control of the contract. Medium: it needs unusual conditions, or the loss is small or can be undone. Low: everything else that is still worth fixing. Put what an owner can do alone in one finding, not one for each setter. Leave out style and gas unless the user asks.
 
@@ -77,4 +95,4 @@ Change the contracts only after the user agrees. Then turn each attack test arou
 
 ## What to call this
 
-It is your own review, done with a checklist from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `full-audit` skill. It costs money, so don't start it on your own.
+It is your own review, done with checks and bug lists from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `full-audit` skill. It costs money, so don't start it on your own.
