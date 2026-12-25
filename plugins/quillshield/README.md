@@ -24,7 +24,7 @@ In December 2026 we sorted the 318 High and Critical findings in 290 of QuillAud
 
 - **[12 causes](skills/review-change/references/checks.md)**, most common first. For each one: what to look for, a test that shows it, and what usually makes it a false alarm.
 - **[272 real bugs, all fixed](skills/review-change/references/real-bugs)**, from 118 reports. They are sorted by kind of contract, so a staking contract is compared with 24 bugs found in staking contracts. Each bug is one or two sentences with a link to its report, and each list starts with a few questions to ask about your own code.
-- **66 rules for a fuzzer**, in the same lists. A staking contract, for example, should keep this one: what someone has claimed plus what they can claim now never goes down. By our own sorting, 209 of the 272 bugs break one of the 66. [A test file to copy](skills/review-change/references/fuzzing.md) shows how to turn them into a Foundry or Hardhat 3 test.
+- **66 rules for a fuzzer**, in the same lists. A staking contract, for example, should keep this one: what someone has claimed plus what they can claim now never goes down. By our own sorting, 209 of the 272 bugs break one of the 66. Two test files to copy show how to turn them into a Foundry or Hardhat 3 test: one for [a pool](skills/review-change/references/fuzzing.md), and one for [a bridge on three chains](skills/review-change/references/real-bugs/bridges-and-cross-chain.md).
 
 | Kind of contract | Real bugs |
 | --- | --- |

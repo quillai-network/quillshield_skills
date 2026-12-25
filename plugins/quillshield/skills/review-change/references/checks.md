@@ -173,7 +173,7 @@ Look for:
 - What the receiver must have to be called at all. Chainlink CCIP skips a contract without ERC-165 `supportsInterface` and still marks the message as delivered.
 - Decimals and addresses that differ between the chains, and too little gas for the second one. If the team pays the fees, a gas limit that users can choose costs it money: CCIP doesn't refund unused gas.
 
-Test: a message from the wrong sender, one that fails, and the same one twice. Both chains fit into one test: deploy the contract twice and set `vm.chainId` before each call.
+Test: a message from the wrong sender, one that fails, and the same one twice. Several chains fit into one test: [the list for bridges](real-bugs/bridges-and-cross-chain.md) has a file with three to copy.
 
 Usually no bug: a missing retry in the contract when the bridge itself keeps failed messages for one. Read the bridge's docs before you report it.
 

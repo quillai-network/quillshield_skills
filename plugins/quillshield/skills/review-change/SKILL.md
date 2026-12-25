@@ -9,6 +9,16 @@ In QuillAudits' public audit reports, half of the High and Critical findings are
 
 Use it on contracts that belong to the user, or that the user was asked to review. It runs git and the project's own test tool on the user's machine. Nothing goes to QuillShield.
 
+Before you write the report, you need these five:
+
+1. the rules that the contracts have to keep (step 2)
+2. an answer to every question in the list for this kind of contract (step 3)
+3. a run of the fuzzer over the rules, with an attacker among the callers, and the number of calls it made (step 4)
+4. a test for every finding (step 5)
+5. every fix tried in a copy of the project (step 6)
+
+If one of them can't be done here, or the change is too small to need it, say so at the top of the report.
+
 ## 1. Find what changed
 
 - In a git repository, compare with the branch this change will be merged into. `git diff $(git merge-base HEAD origin/main) -- '*.sol'` shows commits and uncommitted edits together; use the project's own main branch if it has another name. New files that git doesn't track yet are in `git status --short`.
@@ -59,7 +69,9 @@ If Slither is installed (`slither --version`), run it too and treat its High and
 
 You have read the functions one at a time. A test tool can call them in thousands of orders that nobody would think of, and check the rules after every call.
 
-Take the rules from step 2 and the section "Rules for the fuzzer" in the list you opened in step 3. Write them as a test and let it make 50,000 random calls, which takes seconds for most contracts. [references/fuzzing.md](references/fuzzing.md) has a test file to copy, the commands for Foundry and Hardhat 3, and the mistakes that make such a test pass when it shouldn't.
+Run it now, also when reading has already turned up bugs. It is there for the ones that reading misses, such as a transfer that is refunded and then arrives after all, so that both sides are paid.
+
+Take the rules from step 2 and the section "Rules for the fuzzer" in the list you opened in step 3. Write them as a test and let it make 50,000 random calls, which takes seconds for most contracts. [references/fuzzing.md](references/fuzzing.md) has a test file to copy, the commands for Foundry and Hardhat 3, and the mistakes that make such a test pass when it shouldn't. The list for bridges has a second file that plays three chains in one test.
 
 Do this when the contract keeps or pays out money for several people, counts votes or supply, or passes messages between chains, and the change touches that part. Skip it for a getter, an event or a comment, and say that you did.
 
@@ -69,29 +81,34 @@ A broken rule gives you the shortest list of calls that breaks it. That is a sus
 
 For each one:
 
-1. Write the attack as steps: who calls what, in which order, with which amounts, and what they gain or what breaks.
+1. Write the attack as steps: who calls what, in which order, with which amounts, and what they gain or what breaks. Then look for its cheapest version. Something the owner can do by mistake may also be open to a stranger with 1 wei, and that changes the severity.
 2. Look for what stops it: a modifier, a check inside a function it calls, a limit set somewhere else, a role that only the team holds. Open that code and read it. If it stops the attack, drop the suspicion. A check inside a contract that the attacker can choose, such as the token or NFT they bring along, stops nothing.
 3. Write a short test that runs the attack against the code as it is now and asserts the harm, for example that the attacker leaves with more than they put in. In a Foundry project, put it in `test/security/` and run `forge test --match-path 'test/security/*' -vvv`. In a Hardhat project, write it as a Hardhat test.
 4. Look at the test with doubt. A pass proves nothing when a mock behaves like no real token, when an account holds money it could never have, or when the caller has a role that the attacker can't get. Fix the setup or drop the suspicion.
 
 Tests run on a local chain with test accounts. Never use a private key, and never send a transaction to a live network. If an attack depends on contracts that are already deployed, use a fork with an RPC address that the user gives you.
 
-When validators, an oracle, the owner or a second chain play a part, play it in the test the way the README describes it. Two chains fit into one test: deploy the contract twice and switch with `vm.chainId`. If everyone keeps to the README and money is still lost, the finding is proven.
+When validators, an oracle, the owner or a second chain play a part, play it in the test the way the README describes it. Several chains fit into one test: deploy the contract once for each and switch with `vm.chainId`. If everyone keeps to the README and money is still lost, the finding is proven.
 
 If nothing can run here, because the project doesn't build or there is no Foundry or Hardhat, say so, finish the review by reading, and put every finding under "Not proven".
 
 ## 6. Report
 
-Start with the result in one sentence, such as "Two bugs to fix before you merge, both shown by a test." Then:
+The user reads this right before a merge, so say each thing once. Name the tests and leave their code in the files. Show a fix once, beside its finding. Start with the result in one sentence, such as "Two bugs to fix before you merge, both shown by a test." Then:
 
-**Proven**, most severe first. For each finding:
+**Proven**, most severe first, each in this form:
 
-- a title that says what goes wrong in plain words, and the severity
-- the file and line
-- what someone can do, and what it costs whom, with the numbers from the test
-- the smallest fix, as a diff. Try it in a copy of the project first: the attack has to fail and the project's own tests have to pass. Then ask what the fix itself makes possible. A record that is written after a payment can be skipped by calling back in, so write it before. Taking over the later of two lock times lets a stranger lock someone again with 1 wei.
-- the name of the test that shows it
-- the public report, if a bug from the lists in step 3 is the same mistake. The user can read there how it was fixed.
+```markdown
+### 1. High: two keys are enough where three are needed
+
+- **Where:** `src/Bridge.sol:169`
+- **What happens:** what someone can do, and what it costs whom, with the numbers from the test
+- **Test:** `test_TwoKeysPass`
+- **Fix, tried in a copy:** the smallest change, as a diff
+- **Seen before:** the link to the public report, if a bug in the list from step 3 is the same mistake. It says what the auditors recommended there.
+```
+
+Try every fix in a copy of the project: the attack has to fail, and the project's own tests and the rules have to pass. Then ask what the fix itself makes possible. A record that is written after a payment can be skipped by calling back in, so write it before. Taking over the later of two lock times lets a stranger lock someone again with 1 wei.
 
 Two or three lines are enough for a Low. The tests pass as long as the bugs are there, so tell the user that a green run doesn't mean the code is ready.
 

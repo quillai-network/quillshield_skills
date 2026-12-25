@@ -6,7 +6,7 @@ High and Critical findings from QuillAudits' public audit reports, found by Quil
 
 In brackets: how many of the 26 bugs the question is about.
 
-1. Send a message that fails on the other chain. Does the code find the right token, the right person and the right status to give everything back? (5)
+1. Send a message that fails on the other chain, or that nobody hands in. Does the code find the right token, the right person and the right status to give everything back? And is the old message dead after that, also when it was signed long before? (5)
 2. What does a signature or a message prove: which contract, which chain, which nonce, and how many different signers? (5)
 3. Who pays the bridge's fee, who chooses the gas limit, and can someone make the team pay again and again? (5)
 4. Is the gas fee of the other chain read, taken once and spent? (3)
@@ -17,7 +17,7 @@ In brackets: how many of the 26 bugs the question is about.
 
 A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 26 bugs break the rule.
 
-- Every transfer ends once: it arrives, or the money goes back to the sender. Never both, never neither. (6)
+- Every transfer ends once: it arrives, or the money goes back to the sender. Never both, also when someone kept the signed message until after the refund, and never neither. (6)
 - The coins on all chains, the ones on the way and the named fees add up to the same sum all the time. (2)
 - A signed message works once, in one contract, between one pair of chains. (3)
 - Someone with one key fewer than needed gets nothing through, however they order or repeat the signatures. (2)
@@ -25,6 +25,190 @@ A contract of this kind should keep these rules, unless its README says otherwis
 - A message moves only the money of the person who sent it, and never makes the bridge call its own contracts. (2)
 - When `transferFrom` returns false, no message goes out and no fee is taken. (1)
 - Nobody gets less than the minimum they named. The call fails instead. (1)
+
+### Three chains in one test
+
+A test on one chain, with honest users only, misses the expensive mistakes: a message that is used on a second chain, two transfers with the same number, a message that arrives after its refund. So deploy the bridge three times and set `vm.chainId` before every call. It takes three, because two transfers with the same number only meet when two chains send to a third one.
+
+This file tests a bridge that keeps a pool on every chain and pays out when three of five validators have signed. Copy it, and put in the calls, the message and the signatures of yours. The books and the thief stay the same.
+
+```solidity
+// test/security/BridgeRules.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Test} from "forge-std/Test.sol";
+import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+import {Bridge} from "../../src/Bridge.sol";
+import {Token} from "../mocks/Token.sol";
+
+/// Users, validators and a thief. The numbers 0, 1 and 2 stand for the chains.
+contract Everyone is Test {
+    struct Sent {
+        uint256 from;
+        uint256 to;
+        Bridge.Message message;
+        bool signed;
+        bool ended; // arrived or given back
+    }
+
+    uint64[3] chains = [uint64(1), 8453, 56];
+    uint256[5] keys = [uint256(11), 14, 13, 15, 12]; // of the validators, in the order of their addresses
+    address[3] people = [address(0xA1), address(0xB2), address(0xC3)];
+    Bridge[3] bridges;
+    Token[3] tokens;
+    Sent[] sent;
+
+    uint256 public onTheWay; // sent, and neither arrived nor given back
+    string public stuck; // a call that had to work and failed
+
+    constructor(Bridge[3] memory bridges_, Token[3] memory tokens_) {
+        (bridges, tokens) = (bridges_, tokens_);
+    }
+
+    function send(uint256 from, uint256 to, uint256 who, uint256 amount) external {
+        (from, to, who) = (from % 3, to % 3, who % 3);
+        if (from == to) return;
+        amount = bound(amount, 1, 400_000e6);
+        tokens[from].mint(people[who], amount);
+        vm.deal(people[who], 0.01 ether);
+        vm.chainId(chains[from]);
+        vm.prank(people[who]);
+        tokens[from].approve(address(bridges[from]), amount);
+        vm.prank(people[who]);
+        uint256 id = bridges[from].send{value: 0.01 ether}(chains[to], people[who], amount);
+        Sent storage t = sent.push();
+        (t.from, t.to) = (from, to);
+        t.message = Bridge.Message(chains[from], chains[to], id, people[who], amount, uint64(block.timestamp));
+        onTheWay += amount;
+    }
+
+    /// The validators sign what they saw on the first chain.
+    function sign(uint256 i) external {
+        sent[i % sent.length].signed = true;
+    }
+
+    /// The signatures are used once, in time and where they belong. This has to work.
+    function arrive(uint256 i) external {
+        Sent storage t = sent[i % sent.length];
+        if (!t.signed || t.ended || block.timestamp >= t.message.sentAt + 3 days) return;
+        bytes[] memory signatures = _sign(_toSign(t), 0, 1, 2);
+        try bridges[t.to].release(t.message, signatures) {
+            t.ended = true;
+            onTheWay -= t.message.amount;
+        } catch {
+            stuck = "a signed transfer can't arrive";
+        }
+    }
+
+    /// The same signatures again: a second time, after the refund, or on another chain.
+    function arriveAgain(uint256 i, uint256 chain) external {
+        Sent storage t = sent[i % sent.length];
+        chain %= 3;
+        if (!t.signed || (chain == t.to && !t.ended)) return;
+        bytes[] memory signatures = _sign(_toSign(t), 0, 1, 2);
+        Bridge.Message memory m = t.message;
+        m.toChain = chains[chain]; // a thief changes whatever the signatures leave out
+        vm.chainId(chains[chain]);
+        bridges[chain].release(m, signatures);
+    }
+
+    /// A thief with two keys, one fewer than needed, uses them in any order.
+    function makeUp(uint256 chain, uint256 a, uint256 b, uint256 c, uint256 amount) external {
+        chain %= 3;
+        Bridge.Message memory m = Bridge.Message(
+            chains[(chain + 1) % 3], chains[chain], 1e9, address(0xBAD), bound(amount, 1, 1e12), uint64(block.timestamp)
+        );
+        vm.chainId(chains[chain]);
+        bridges[chain].release(m, _sign(bridges[chain].releaseHash(m), a % 2, b % 2, c % 2));
+    }
+
+    /// After three days the validators sign a refund for what hasn't arrived. This has to work too.
+    function refund(uint256 i) public {
+        Sent storage t = sent[i % sent.length];
+        if (t.ended || block.timestamp < t.message.sentAt + 3 days) return;
+        vm.chainId(chains[t.from]);
+        bytes[] memory signatures = _sign(bridges[t.from].refundHash(t.message.id), 0, 1, 2);
+        try bridges[t.from].refund(t.message.id, signatures) {
+            t.ended = true;
+            onTheWay -= t.message.amount;
+        } catch {
+            stuck = "a refund that is due fails";
+        }
+    }
+
+    function pass(uint256 time) external {
+        vm.warp(block.timestamp + bound(time, 1 hours, 2 days));
+    }
+
+    function count() external view returns (uint256) {
+        return sent.length;
+    }
+
+    function _toSign(Sent storage t) internal returns (bytes32) {
+        vm.chainId(chains[t.to]);
+        return bridges[t.to].releaseHash(t.message);
+    }
+
+    function _sign(bytes32 hash, uint256 a, uint256 b, uint256 c) internal view returns (bytes[] memory signatures) {
+        signatures = new bytes[](3);
+        uint256[3] memory by = [a, b, c];
+        for (uint256 i; i < 3; ++i) {
+            (uint8 v, bytes32 r, bytes32 s) = vm.sign(keys[by[i]], MessageHashUtils.toEthSignedMessageHash(hash));
+            signatures[i] = abi.encodePacked(r, s, v);
+        }
+    }
+}
+
+contract BridgeRules is Test {
+    Everyone all;
+    Bridge[3] bridges;
+    Token[3] tokens;
+
+    function setUp() public {
+        vm.warp(1_800_000_000);
+        address[] memory validators = new address[](5);
+        for (uint256 i; i < 5; ++i) {
+            validators[i] = vm.addr(11 + i);
+        }
+        uint64[3] memory chains = [uint64(1), 8453, 56];
+        for (uint256 i; i < 3; ++i) {
+            tokens[i] = new Token();
+            bridges[i] = new Bridge(tokens[i], validators, 3);
+            bridges[i].setFee(chains[(i + 1) % 3], 0.01 ether);
+            bridges[i].setFee(chains[(i + 2) % 3], 0.01 ether);
+            tokens[i].mint(address(bridges[i]), 5_000_000e6);
+        }
+        all = new Everyone(bridges, tokens);
+        targetContract(address(all));
+    }
+
+    /// The pools hold the team's money and everything that is on its way, so nothing is paid twice.
+    function invariant_MoneyAddsUp() public view {
+        uint256 sum;
+        for (uint256 i; i < 3; ++i) {
+            sum += tokens[i].balanceOf(address(bridges[i]));
+        }
+        assertEq(sum, 15_000_000e6 + all.onTheWay());
+    }
+
+    function invariant_NobodyIsStuck() public view {
+        assertEq(all.stuck(), "");
+    }
+
+    /// The end of every run: what hasn't arrived goes back to its sender.
+    function afterInvariant() public {
+        vm.warp(block.timestamp + 30 days);
+        for (uint256 i; i < all.count(); ++i) {
+            all.refund(i);
+        }
+        assertEq(all.onTheWay(), 0);
+        assertEq(all.stuck(), "");
+    }
+}
+```
+
+If the token has other decimals on one of the chains, keep the books in one of them and convert at each call. A bridge that burns and mints has no pools: compare the supply on all chains with what it was at the start.
 
 ## The bugs
 

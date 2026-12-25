@@ -176,7 +176,7 @@ What to keep when you change it:
 - **Own books.** The numbers in `Everyone` come from the README and from what people paid in. Taken from the contract, they would repeat its mistakes.
 - **Every function that can be called from outside** gets a function here, also the owner's and the ones on behalf of someone else. So does time.
 - **The attacker is one of the people.** Give them what a stranger has: 1 wei for someone else's account, tokens sent straight to the contract, a signature that was used before, one key fewer than needed.
-- **Several chains fit into one test.** Deploy the contract once for each chain and set `vm.chainId` before every call.
+- **Several chains fit into one test.** Deploy the contract once for each chain and set `vm.chainId` before every call. [The list for bridges](real-bugs/bridges-and-cross-chain.md) has a file with three chains to copy.
 
 What goes wrong most often:
 
