@@ -14,6 +14,7 @@ If you have no QuillShield tools such as `get_wallet`, the user isn't signed in 
 - In Claude Code, type `/mcp`, pick `quillshield` and sign in through the browser.
 - In the Claude app and in Cowork, open the plugin's Connectors tab and connect QuillShield.
 - In VS Code, Cursor or another app, open its list of MCP servers and start or connect `quillshield`. The browser opens for the sign-in.
+- If `quillshield` isn't in that list, this skill was installed without the plugin, and the server has to be added once. In Claude Code the user runs `claude mcp add --transport http quillshield https://shield.quillaudits.com/mcp` in a terminal, comes back to this chat with `claude --continue` and types `/mcp`. The steps for every other app: https://www.quillaudits.com/quillshield/developers/connect-an-ai-app
 
 A new account is free and can be made in the same step. Never ask for a password, an API key or a token in the chat.
 

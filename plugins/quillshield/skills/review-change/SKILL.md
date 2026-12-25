@@ -128,4 +128,4 @@ Change the contracts only after the user agrees. Then turn each attack test arou
 
 ## What to call this
 
-It is your own review, done with checks and bug lists from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `full-audit` skill. It costs money, so don't start it on your own.
+It is your own review, done with checks and bug lists from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `full-audit` skill. It costs money, so don't start it on your own. If that skill isn't installed, this page shows the user how to connect QuillShield: https://www.quillaudits.com/quillshield/developers/connect-an-ai-app

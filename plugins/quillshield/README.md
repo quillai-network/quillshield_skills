@@ -88,6 +88,14 @@ This finds the AI apps on your machine and lists our plugins. To take only this 
 
 The folder also follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code reads.
 
+Only the free review of a change, without the plugin, in any app that reads skills:
+
+```
+npx skills add quillai-network/quillshield_skills --skill review-change -y
+```
+
+This puts the skill into `.agents/skills` of your project and links it for Claude Code. The tool is made by Vercel too, and the same `DO_NOT_TRACK=1` works.
+
 `review-change` works right away. For a full audit, sign in to QuillShield once:
 
 - **Claude Code:** type `/mcp` and pick `quillshield`.

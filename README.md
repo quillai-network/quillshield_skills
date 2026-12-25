@@ -9,6 +9,7 @@ AI agent skills for advanced smart contract security auditing. These skills teac
 ## Quick start
 
 - **Just want your contracts checked where you write them?** Install the [QuillShield plugin](plugins/quillshield/). It reviews a Solidity change and shows each bug with a test, runs a QuillShield full audit when you ask for one, and goes through the findings with you. In Claude Code: `/plugin install quillshield --marketplace quillai-network/quillshield_skills`. The [plugin's page](plugins/quillshield/#install) has the lines for Cursor, Codex, GitHub Copilot and other apps.
+- **Any AI coding app, one command:** `npx skills add quillai-network/quillshield_skills` copies the skills you pick into your project, for Claude Code, Cursor, Codex, GitHub Copilot and many others.
 - **Claude:** Install this repo as a Claude plugin; the marketplace is defined in `.claude-plugin/marketplace.json`. Enable the plugins you need for your audit.
 - **Cursor:** Reference a skill when auditing — e.g. `@plugins/reentrancy-pattern-analysis/skills/reentrancy-pattern-analysis/SKILL.md` — or copy plugin `skills/` folders into your Cursor skills directory.
 - **Use the right skill:** See the table below and the [Skills Overview](#skills-overview) for when to use each plugin.
