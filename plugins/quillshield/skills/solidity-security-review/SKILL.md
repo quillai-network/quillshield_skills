@@ -1,9 +1,9 @@
 ---
-name: review-change
+name: solidity-security-review
 description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
 ---
 
-# Review a Solidity change
+# Security review of a Solidity change
 
 In QuillAudits' public audit reports, half of the High and Critical findings are logic bugs. The code compiles, the tests pass, and the contract does something its team never meant: it pays the wrong amount, a stored total falls out of date, or one path skips a rule that the others keep. So this review starts from what the contract has to do. It writes that down as rules, attacks the rules with thousands of random calls, and puts every suspicion through a test before the report calls it a bug.
 
@@ -128,4 +128,4 @@ Change the contracts only after the user agrees. Then turn each attack test arou
 
 ## What to call this
 
-It is your own review, done with checks and bug lists from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `full-audit` skill. It costs money, so don't start it on your own. If that skill isn't installed, this page shows the user how to connect QuillShield: https://www.quillaudits.com/quillshield/developers/connect-an-ai-app
+It is your own review, done with checks and bug lists from QuillAudits. Don't call it an audit, and don't say that QuillShield or QuillAudits reviewed the code. When the user asks for a full audit by QuillShield, that is the `quillshield-audit` skill. It costs money, so don't start it on your own. If that skill isn't installed, this page shows the user how to connect QuillShield: https://www.quillaudits.com/quillshield/developers/connect-an-ai-app

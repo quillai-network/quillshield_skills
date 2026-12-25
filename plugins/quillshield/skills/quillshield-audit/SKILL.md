@@ -1,6 +1,6 @@
 ---
-name: full-audit
-description: Run a QuillShield full audit of a Solidity repository through the QuillShield connector, from the price to the findings. Use when the user asks for a QuillShield audit, wants to know what it would cost to audit their contracts with QuillShield, or asks about a QuillShield audit that is running or finished. An audit costs money, so the fixed price comes first and nothing starts before a clear yes. For a free look at a change in the user's own project, use review-change.
+name: quillshield-audit
+description: Run a QuillShield full audit of a Solidity repository through the QuillShield connector, from the price to the findings. Use when the user asks for a QuillShield audit, wants to know what it would cost to audit their contracts with QuillShield, or asks about a QuillShield audit that is running or finished. An audit costs money, so the fixed price comes first and nothing starts before a clear yes. For a free look at a change in the user's own project, use solidity-security-review.
 ---
 
 # QuillShield full audit
@@ -68,7 +68,7 @@ Once the audit is completed:
 - `get_report` gives the full report as Markdown, JSON or PDF, in pages too.
 - When the code is open in front of you, read each finding against it. If you think one is wrong, say so and show why.
 
-To fix them one by one, each with a test, use the `fix-findings` skill.
+To fix them one by one, each with a test, use the `fix-audit-findings` skill.
 
 ## 7. After the fixes
 

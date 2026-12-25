@@ -1,5 +1,5 @@
 ---
-name: fix-findings
+name: fix-audit-findings
 description: Work through the findings of a Solidity security audit one at a time, with a test for every fix. Use when the user has audit findings to deal with, from a finished QuillShield audit or from any auditor's report file, and says things like "fix the audit findings", "is this finding real?", "go through the report" or "help me with the High from the audit".
 ---
 
@@ -41,4 +41,4 @@ Findings from a QuillShield audit also have a status on the audit's page (open, 
 
 ## 4. A new audit of the fixed code
 
-Don't start one on your own. When the user wants it, the `full-audit` skill does that, at its own price and with its own yes.
+Don't start one on your own. When the user wants it, the `quillshield-audit` skill does that, at its own price and with its own yes.
