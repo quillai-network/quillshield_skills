@@ -50,7 +50,7 @@ Look for:
 - A position in a list that a user passes in, while someone else can reorder the list.
 - A struct copied to memory and written back after a call that changed the stored one.
 
-Test: an invariant test with a handler that calls every function in random order, asserting that the total equals the sum of its parts. For a quick one, use two users, call each function once, and compare after every call.
+Test: the fuzzer with the rule that the total equals the sum of its parts, the way [fuzzing.md](fuzzing.md) shows it. For a quick one, use two users, call each function once, and compare after every call.
 
 Usually no bug: a counter that only a website reads (still worth a Low), or a vault that counts its own balance on purpose, as OpenZeppelin's `ERC4626` does. Tokens sent in then go to everyone who holds shares; check the first deposit under cause 6.
 
@@ -173,7 +173,7 @@ Look for:
 - What the receiver must have to be called at all. Chainlink CCIP skips a contract without ERC-165 `supportsInterface` and still marks the message as delivered.
 - Decimals and addresses that differ between the chains, and too little gas for the second one. If the team pays the fees, a gas limit that users can choose costs it money: CCIP doesn't refund unused gas.
 
-Test: a message from the wrong sender, one that fails, and the same one twice.
+Test: a message from the wrong sender, one that fails, and the same one twice. Both chains fit into one test: deploy the contract twice and set `vm.chainId` before each call.
 
 Usually no bug: a missing retry in the contract when the bridge itself keeps failed messages for one. Read the bridge's docs before you report it.
 

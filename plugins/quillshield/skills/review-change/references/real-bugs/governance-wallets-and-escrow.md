@@ -12,6 +12,19 @@ In brackets: how many of the 31 bugs the question is about.
 4. What can a stranger do between the deployment and the setup? (3)
 5. If the only key is lost or the ownership is given up, what stays locked for good? (2)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 31 bugs break the rule.
+
+- Everyone's votes are the tokens they hold or got by delegation, after every mint, transfer, burn and unlock, and no token votes twice on one proposal. (5)
+- Splitting and merging a lock takes no extra tokens and never moves its end past the later of the two. (2)
+- An action runs at most once, only after enough people said yes to exactly this action, and never after it was cancelled. (6)
+- What has enough votes or signatures can be carried out, and a failure is written down for the right proposal. (4)
+- One signer or guardian alone never gets an action through, also not before the setup is finished. (3)
+- The money can always be taken out by the one it belongs to, also after `renounceOwnership` and when the only key is lost. (2)
+- An escrow pays once, to one of its two sides, and neither side can decide a dispute. (1)
+- What is meant for the team fails for everybody else, from the first block after the deployment. (3)
+
 ## The bugs
 
 ### 1. Wrong amounts

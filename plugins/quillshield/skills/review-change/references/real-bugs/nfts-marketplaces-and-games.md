@@ -14,6 +14,21 @@ In brackets: how many of the 53 bugs the question is about.
 6. What does a signature from the team's server cover: the chain, the players, one use? (3)
 7. Can one player's contract that refuses ETH, or a player who leaves, stop the round for everybody? (2)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 53 bugs break the rule.
+
+- The money that came in is what was paid out, plus the named fees, plus what is still owed. Nobody can take the part that is owed. (5)
+- Whoever pays gets what they paid for or the money back, also when they pay a second time. (4)
+- Every list, count and stored id agrees with `ownerOf` after each mint, transfer, sale and burn, also when an operator makes the call. (5)
+- Every round, booking or bet can be finished and paid out, also when a player leaves, a contract refuses ETH, the NFT has a new owner, or the token returns nothing, as USDT does. (5)
+- Whatever a player or buyer passes in, nobody pays less than the price, the house never pays more than its limit, and a bet placed after the payout wins nothing. (5)
+- A stranger's call, or a call for another collection, never moves, sells or burns someone's NFT. (3)
+- A listed NFT goes to the buyer or back to the seller, to nobody else, and with everything it had when it was listed. (2)
+- Nobody gets past a limit per person, also not by calling back in while an NFT arrives. (2)
+- A signature from the team's server works once, for one game and its players, on one chain. (3)
+- What is meant for the team, a keeper or the random number service fails for everybody else. (3)
+
 ## The bugs
 
 ### 1. Wrong amounts

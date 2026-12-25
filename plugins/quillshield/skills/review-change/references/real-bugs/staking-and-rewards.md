@@ -12,6 +12,17 @@ In brackets: how many of the 24 bugs the question is about.
 4. Can everyone get out, also after a limit was lowered, after a deadline, or when the next person in line is a contract that refuses ETH? (5)
 5. Is a yearly rate paid per year, and is every reward token paid from its own variable? (3)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 24 bugs break the rule.
+
+- The sum of all stakes in your books is the stored total, also after an emergency exit. (1)
+- What someone has claimed plus what they can claim now never goes down: not through time, a new rate, a new reward token, a withdrawal or somebody else's call. (4)
+- All rewards together, claimed and claimable, are never more than the rate times the time, and the only person in the pool gets exactly that. With two reward tokens this holds for each of them. (8)
+- When the lock is over, everyone can leave with the whole stake and the rewards, in any order. Try it after a partial withdrawal, after a limit was lowered, and with someone in the queue whose contract refuses ETH. (5)
+- Somebody else's call never changes when a person may leave or what leaving costs them. (2)
+- What is meant for the team fails for everybody else. (2)
+
 ## The bugs
 
 ### 1. Wrong amounts

@@ -13,6 +13,19 @@ In brackets: how many of the 29 bugs the question is about.
 5. Who may mint shares, trade the assets or take them out? (4)
 6. Is a lockup or a limit tied to the shares or only to an address? What does a tiny transfer from a stranger do to it? (2)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 29 bugs break the rule.
+
+- Going in and out again within one block never leaves someone with more than they had, also when a payout or a harvest happens in between. (3)
+- Right after a deposit the shares are worth what was paid in, minus the named fee and a few wei, and they are never zero. Try it as the first one in, after almost everyone has left, and after tokens were sent straight to the vault. (3)
+- The money in the vault and its strategies covers what all holders can take out plus the fees that are owed. (3)
+- Leaving, rebalancing and the emergency exit work in every state that the README allows: through someone with an allowance, with others waiting in the queue, with a pool that returned zero, after the emergency exit. (6)
+- A transfer of shares doesn't shorten a lock, and no call of a stranger stops someone's next deposit. (3)
+- The vault does the same with an asset of 6 decimals as with one of 18. (2)
+- Nobody takes out what belongs to the holders, and shares appear only against a payment. That includes the owner, unless the README says otherwise. (2)
+- What is meant for the team or for the contract itself fails for everybody else. (2)
+
 ## The bugs
 
 ### 1. Wrong amounts

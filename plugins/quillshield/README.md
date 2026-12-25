@@ -6,7 +6,7 @@ Security for Solidity smart contracts, in the AI app where you write them. Ask f
 
 | Skill | What happens | Cost |
 | --- | --- | --- |
-| `review-change` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It looks for ways to break them, with 272 real, fixed bugs from public audit reports as a guide, and shows each bug with a Foundry or Hardhat test. | Free, no account |
+| `review-change` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It compares the code with 272 real, fixed bugs from public audit reports, lets Foundry or Hardhat 3 attack the rules with thousands of random calls, and shows each bug with a test. | Free, no account |
 | `full-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and nothing starts before you say yes. | From $49 (as of November 2026) |
 | `fix-findings` | Your assistant takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
 
@@ -20,10 +20,11 @@ Try one of these:
 
 ## The bugs behind review-change
 
-In December 2026 we sorted the 318 High and Critical findings in 290 of QuillAudits' public audit reports. Two results come with this plugin, as plain text files:
+In December 2026 we sorted the 318 High and Critical findings in 290 of QuillAudits' public audit reports. Three results come with this plugin, as plain text files:
 
 - **[12 causes](skills/review-change/references/checks.md)**, most common first. For each one: what to look for, a test that shows it, and what usually makes it a false alarm.
 - **[272 real bugs, all fixed](skills/review-change/references/real-bugs)**, from 118 reports. They are sorted by kind of contract, so a staking contract is compared with 24 bugs found in staking contracts. Each bug is one or two sentences with a link to its report, and each list starts with a few questions to ask about your own code.
+- **66 rules for a fuzzer**, in the same lists. A staking contract, for example, should keep this one: what someone has claimed plus what they can claim now never goes down. By our own sorting, 209 of the 272 bugs break one of the 66. [A test file to copy](skills/review-change/references/fuzzing.md) shows how to turn them into a Foundry or Hardhat 3 test.
 
 | Kind of contract | Real bugs |
 | --- | --- |
@@ -36,7 +37,19 @@ In December 2026 we sorted the 318 High and Critical findings in 290 of QuillAud
 | [Tokens](skills/review-change/references/real-bugs/tokens.md) | 25 |
 | [Staking, farming, rewards](skills/review-change/references/real-bugs/staking-and-rewards.md) | 24 |
 
-You can read them without installing anything.
+You can read all of it without installing anything.
+
+A broken rule comes back as the shortest list of calls that breaks it. This one is from a sample token sale in which we had hidden mistakes:
+
+```
+invariant_ClaimsNeverShrink
+  grant(ann, 120,000)
+  7 months later: 70,000 are due
+  cancelGrant(ann)
+  now: 40,833 are due
+```
+
+The README of that sale promises that people keep what was due when their grant is cancelled. The code worked out the seven months a second time.
 
 ## Install
 

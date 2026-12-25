@@ -12,6 +12,19 @@ In brackets: how many of the 25 bugs the question is about.
 4. If the token is upgradeable: is every parent initialized, and is there a way to upgrade it, with a rule for who may? (3)
 5. Do signed actions carry a nonce and the chain id, and does the domain still match after a change of the name? (3)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 25 bugs break the rule.
+
+- The balances add up to `totalSupply`, and no mix of minting, burning and waiting gets past the cap in the README. (2)
+- Blocked, locked or paused means that nothing moves on any path: `transfer`, `transferFrom` by a third person, batches, mint, burn, signed calls. (5)
+- A stranger's call never changes someone's balance, lock or allowance. (2)
+- After `approve(x)` the allowance is x, also when it was higher before, and everyone can send their whole balance. (2)
+- Votes, dividends and snapshots follow every mint, burn and transfer. (1)
+- A signed action works once, in one contract, on one chain. (2)
+- One whole token can be minted, and then the balance is 10 to the power of `decimals`. (2)
+- What works today still works after every call of the owner: a pause can be lifted, and a new `permit` is accepted after a change of the name. (2)
+
 ## The bugs
 
 ### 1. Wrong amounts

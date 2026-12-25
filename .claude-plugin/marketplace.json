@@ -11,7 +11,7 @@
     {
       "name": "quillshield",
       "source": "./plugins/quillshield",
-      "description": "Security for Solidity smart contracts. Review a change before you merge it, with 272 real, fixed bugs from public audit reports as a guide. Run a QuillShield full audit at a fixed price you see first, and work through the findings with a test for every fix.",
+      "description": "Security for Solidity smart contracts. Review a change before you merge it, with 272 real, fixed bugs from public audit reports and rules for your fuzzer. Run a QuillShield full audit at a fixed price you see first, and work through the findings with a test for every fix.",
       "version": "1.0.0",
       "author": { "name": "QuillAudits" }
     },

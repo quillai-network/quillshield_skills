@@ -13,6 +13,20 @@ In brackets: how many of the 51 bugs the question is about.
 5. Where does the price come from, who can move it within one transaction, how old can it be, and can the buyer set a minimum? (4)
 6. Which functions are for the team only, does each one check the caller, and is every check the right way round? (6)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 51 bugs break the rule.
+
+- One order costs the same as two halves, also across the end of a price tier and in every payment token, and no tier sells more than its size. (6)
+- The price matches one that you worked out by hand, for one token, for a thousand and for the whole sale. (4)
+- The tokens in the contract cover everything that is owed: to buyers, to referrers, to the team, and to other pools with the same token. (6)
+- What someone has claimed plus what they can claim now never goes down: not through a claim, a second purchase, a move to another wallet, a cancellation or somebody else's call. (4)
+- On any day the amount due matches the schedule that you worked out by hand, `claim` pays what the view shows, and before the first day both are zero. (7)
+- At the end everyone has exactly what they bought, with one claim or many, and only a few wei are left. (5)
+- After any mix of adding and removing, every stored list holds exactly the entries in your books, each one once. (3)
+- A payment that moves nothing buys nothing. Try a token whose `transferFrom` returns false. (1)
+- What is meant for the team fails for everybody else, and no stranger can stop the sale. (2)
+
 ## The bugs
 
 ### 1. Wrong amounts

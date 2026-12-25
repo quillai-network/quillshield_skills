@@ -13,6 +13,19 @@ In brackets: how many of the 26 bugs the question is about.
 5. What can a message make the receiver do, for whom, and in whose name? (2)
 6. Does the receiver have what the bridge looks for before it calls? (1)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 26 bugs break the rule.
+
+- Every transfer ends once: it arrives, or the money goes back to the sender. Never both, never neither. (6)
+- The coins on all chains, the ones on the way and the named fees add up to the same sum all the time. (2)
+- A signed message works once, in one contract, between one pair of chains. (3)
+- Someone with one key fewer than needed gets nothing through, however they order or repeat the signatures. (2)
+- What users pay for a message covers what the team pays for it, also when the message fails and with the highest gas limit that a user can choose. (5)
+- A message moves only the money of the person who sent it, and never makes the bridge call its own contracts. (2)
+- When `transferFrom` returns false, no message goes out and no fee is taken. (1)
+- Nobody gets less than the minimum they named. The call fails instead. (1)
+
 ## The bugs
 
 ### 1. Wrong amounts

@@ -14,6 +14,20 @@ In brackets: how many of the 33 bugs the question is about.
 6. Which lists can strangers make longer, and what stops working when one gets too long? (2)
 7. What happens when a token's transfer returns false? (2)
 
+## Rules for the fuzzer
+
+A contract of this kind should keep these rules, unless its README says otherwise. [fuzzing.md](../fuzzing.md) shows how to turn them into a test. A broken rule is a suspicion, not yet a bug. In brackets: how many of the 33 bugs break the rule.
+
+- In every call, what one side pays is what the other side gets plus the named fee, and nothing stays behind in a helper or a router. (4)
+- Every coin that was minted has its collateral, also after a move from an old version. (2)
+- An order, a request or a signature pays once. Another deadline or nonce doesn't bring it back. (3)
+- The stored total is the sum of all debts, and every debt includes the interest up to this second. (2)
+- Going in and out again never makes a profit, also for the first one in an empty market and after tokens were sent straight to it. (1)
+- Everyone can repay and get the collateral back, and every expired or unsafe loan can be closed, also with hundreds of small positions and cancelled orders around. (3)
+- The same trade with tokens of 6, 8 and 18 decimals comes out the same, down to the smallest amount. (3)
+- With a token whose `transferFrom` returns false and moves nothing, nobody gets credit, goods or a discount. (2)
+- With a price that is older than the limit, nobody can borrow, mint or liquidate. (2)
+
 ## The bugs
 
 ### 1. Wrong amounts

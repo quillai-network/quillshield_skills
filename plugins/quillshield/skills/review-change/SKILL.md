@@ -1,11 +1,11 @@
 ---
 name: review-change
-description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, and backs each finding with a Foundry or Hardhat test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
+description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project and needs no account.
 ---
 
 # Review a Solidity change
 
-In QuillAudits' public audit reports, half of the High and Critical findings are logic bugs. The code compiles, the tests pass, and the contract does something its team never meant: it pays the wrong amount, a stored total falls out of date, or one path skips a rule that the others keep. So this review starts from what the contract has to do, and every suspicion has to get through a test before the report calls it a bug.
+In QuillAudits' public audit reports, half of the High and Critical findings are logic bugs. The code compiles, the tests pass, and the contract does something its team never meant: it pays the wrong amount, a stored total falls out of date, or one path skips a rule that the others keep. So this review starts from what the contract has to do. It writes that down as rules, attacks the rules with thousands of random calls, and puts every suspicion through a test before the report calls it a bug.
 
 Use it on contracts that belong to the user, or that the user was asked to review. It runs git and the project's own test tool on the user's machine. Nothing goes to QuillShield.
 
@@ -49,11 +49,23 @@ Then open the list of real bugs for the kind of contract you have in front of yo
 
 A contract can be of two kinds: a token that pays rewards needs both lists. If none fits, take the one that is closest to what the money does. Anything that keeps balances for other people has a lot in common with a vault.
 
-Each list starts with a few questions. Answer every one, and name the function and the line that settle it. Where the code has no answer, you have a suspicion. Then go down the bugs and ask of each line whether the same mistake is possible here. Most won't fit. The ones that do go to step 4, because a mistake that looks the same can still be stopped somewhere else.
+Each list starts with a few questions. Answer every one, and name the function and the line that settle it. Where the code has no answer, you have a suspicion. When a question is about an amount or a date, work it out with real numbers: pay in, add to it, take out a part, cancel halfway, come back after the end. Then compare what the code pays with what the README promises.
+
+Then go down the bugs and ask of each line whether the same mistake is possible here. Most won't fit. The ones that do go to step 5, because a mistake that looks the same can still be stopped somewhere else.
 
 If Slither is installed (`slither --version`), run it too and treat its High and Medium results as places to look. Only about one in ten of the findings behind that list would match one of its detectors, so an empty Slither report says little.
 
-## 4. Prove each suspicion, and try to knock it down
+## 4. Let the fuzzer attack the rules
+
+You have read the functions one at a time. A test tool can call them in thousands of orders that nobody would think of, and check the rules after every call.
+
+Take the rules from step 2 and the section "Rules for the fuzzer" in the list you opened in step 3. Write them as a test and let it make 50,000 random calls, which takes seconds for most contracts. [references/fuzzing.md](references/fuzzing.md) has a test file to copy, the commands for Foundry and Hardhat 3, and the mistakes that make such a test pass when it shouldn't.
+
+Do this when the contract keeps or pays out money for several people, counts votes or supply, or passes messages between chains, and the change touches that part. Skip it for a getter, an event or a comment, and say that you did.
+
+A broken rule gives you the shortest list of calls that breaks it. That is a suspicion like the others, so take it to the next step.
+
+## 5. Prove each suspicion, and try to knock it down
 
 For each one:
 
@@ -64,9 +76,11 @@ For each one:
 
 Tests run on a local chain with test accounts. Never use a private key, and never send a transaction to a live network. If an attack depends on contracts that are already deployed, use a fork with an RPC address that the user gives you.
 
+When validators, an oracle, the owner or a second chain play a part, play it in the test the way the README describes it. Two chains fit into one test: deploy the contract twice and switch with `vm.chainId`. If everyone keeps to the README and money is still lost, the finding is proven.
+
 If nothing can run here, because the project doesn't build or there is no Foundry or Hardhat, say so, finish the review by reading, and put every finding under "Not proven".
 
-## 5. Report
+## 6. Report
 
 Start with the result in one sentence, such as "Two bugs to fix before you merge, both shown by a test." Then:
 
@@ -83,15 +97,17 @@ Two or three lines are enough for a Low. The tests pass as long as the bugs are 
 
 **Not proven**: what looks wrong but can't be tested here, and what would settle it. If you can write the test, write it, and move the finding up or drop it.
 
-**What was checked**: the contracts and functions you read, the rules from step 2, the lists of real bugs from step 3 that you used, and what you left out.
+**Rules**: a table with every rule you tried, whether it held or broke, and how many calls the fuzzer made. Add the rules you didn't try, and why. A rule that held means that these calls didn't break it, and no more than that.
+
+**What was checked**: the contracts and functions you read, the list of real bugs you used, your answers to its questions in one line each, with the function and the line, and what you left out.
 
 Severity is about other people's money. Critical or High: someone can take it, lock it for good, or take control of the contract. Medium: it needs unusual conditions, or the loss is small or can be undone. Low: everything else that is still worth fixing. Put what an owner can do alone in one finding, not one for each setter. Leave out style and gas unless the user asks.
 
 If you found nothing, say that, list what was checked, and stop there. Don't call the contract safe or secure. A review that finds nothing doesn't show that nothing is there.
 
-## 6. Fix it when the user says yes
+## 7. Fix it when the user says yes
 
-Change the contracts only after the user agrees. Then turn each attack test around, so that it passes when the attack fails, keep it in the project, and run the whole test suite.
+Change the contracts only after the user agrees. Then turn each attack test around, so that it passes when the attack fails, and run the whole test suite and the rules again. Suggest that both stay in the project. The rules then run on every later change too.
 
 ## What to call this
 
